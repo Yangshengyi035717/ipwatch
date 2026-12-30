@@ -1,15 +1,20 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>哨点 · IP 日志管理</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css?v=2.2"><script defer src="/app.js?v=2.2"></script>
+<meta charset="utf-8"><meta name="theme-color" content="#090f16"><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>哨点 · IP 日志管理</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css?v=2.3"><script defer src="/app.js?v=2.3"></script>
 </head>
 <body>
-<section id="gate" class="gate">
+<section id="boot" role="status" aria-live="polite">
+  <div class="bootMark"><i data-i="shield-lock"></i></div><b>哨点 <small>IP WATCH</small></b>
+  <div class="loaderTrack"></div><p>正在验证会话…</p>
+</section>
+<noscript>请启用 JavaScript 后重新加载控制台。</noscript>
+<section id="gate" class="gate" hidden>
   <div class="authBox">
-    <div class="authLogo brand"><span data-i="shield"></span>哨点 <small>IP WATCH</small></div>
+    <div class="authLogo brand"><i data-i="shield-lock"></i>哨点 <small>IP WATCH</small></div>
     <div class="authPanel">
-      <div class="gateHead"><span id="gateBadge">身份验证</span><small>受管服务器</small></div>
+      <div class="gateHead"><div class="security"><i data-i="fingerprint"></i><span id="gateBadge">身份验证</span></div><small>受管服务器</small></div>
       <h1 id="gateH">正在确认登录状态…</h1><p id="gateP"></p>
       <form id="webForm" hidden method="post">
         <div id="grantBox" hidden>
@@ -22,10 +27,10 @@
           <label for="grant">一次性开通码</label><input type="password" id="grant" autocomplete="off" maxlength="100" placeholder="从服务器终端获取">
         </div>
         <label for="account">管理员账号</label>
-        <input id="account" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="32" placeholder="请输入管理员账号">
-        <label for="password">密码</label><input id="password" name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password" placeholder="请输入密码">
+        <div class="field"><i data-i="user"></i><input id="account" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="32" placeholder="请输入管理员账号"></div>
+        <label for="password">密码</label><div class="field"><i data-i="lock"></i><input id="password" name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password" placeholder="请输入密码"><button id="reveal" type="button" aria-label="显示密码" aria-pressed="false"><i data-i="eye"></i></button></div>
         <div id="repeatBox" hidden><label for="repeat">确认密码</label><input type="password" id="repeat" autocomplete="new-password" maxlength="128" placeholder="再次输入新密码"></div>
-        <div id="otpBox" hidden><label for="otp">动态验证码</label><input id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="验证器中的 6 位数字"></div>
+        <div id="otpBox" hidden><label for="otp">动态验证码</label><div class="field"><i data-i="password"></i><input id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="验证器中的 6 位数字"></div></div>
         <button class="btn solid wide" id="signButton" type="submit">登录控制台</button>
       </form>
       <form id="bindForm" hidden method="post">
@@ -38,45 +43,66 @@
       <a id="goOnline" class="btn solid wide" href="https://ip.example.com/" hidden>使用网页登录</a>
       <button class="btn wide" type="button" id="retry" hidden>重试连接</button>
     </div>
-    <div class="authHint">仅限授权管理员使用 · 登录活动将被记录</div>
+    <div class="authHint"><i data-i="lock"></i>仅限授权管理员使用 · 登录活动将被记录</div>
   </div>
 </section>
 <div id="shell" hidden>
 <aside>
-  <div class="brand"><span data-i="shield"></span>哨点 <small>IP WATCH</small></div>
-  <div class="host"><i class="dot"></i><div><b>受管服务器</b><small>203.0.113.10</small></div></div>
-  <div class="caption">日志与防护</div>
-  <nav><button data-view="risk" class="active"><span data-i="pulse"></span>异常 IP <em id="riskN"></em></button><button data-view="all"><span data-i="globe"></span>全部来源</button><button data-view="blocks"><span data-i="ban"></span>封禁管理 <em id="blockN"></em></button><button data-view="audit"><span data-i="log"></span>操作记录</button></nav>
-  <div class="navend"><button id="enableWeb" hidden><span data-i="shield"></span>开通网页登录</button><button id="authLog"><span data-i="log"></span>登录记录</button><button id="rules"><span data-i="info"></span>判定规则</button><button id="logout"><span data-i="logout"></span>退出登录</button></div>
+  <div class="brand"><i data-i="shield-lock"></i>哨点 <small>IP WATCH</small></div>
+  <div class="host"><i data-i="server-2"></i><div><b>受管服务器</b><small>203.0.113.10</small></div><i class="dot statusDot"></i></div>
+  <div class="caption">安全监控</div>
+  <nav aria-label="安全监控">
+    <button data-view="risk" class="active" aria-current="page"><i data-i="activity"></i>异常 IP <em id="riskN">—</em></button>
+    <button data-view="all"><i data-i="globe"></i>全部来源</button>
+    <button data-view="blocks"><i data-i="ban"></i>封禁管理 <em id="blockN">—</em></button>
+    <button data-view="audit"><i data-i="list-details"></i>操作记录</button>
+  </nav>
+  <div class="caption">安全管理</div>
+  <div class="navend">
+    <button id="enableWeb" hidden aria-label="开通网页登录" title="开通网页登录"><i data-i="shield-check"></i><span>开通网页登录</span></button>
+    <button id="authLog" aria-label="登录记录" title="登录记录"><i data-i="history"></i><span>登录记录</span></button>
+    <button id="rules" aria-label="判定规则" title="判定规则"><i data-i="file-description"></i><span>判定规则</span></button>
+    <button id="logout" aria-label="退出登录" title="退出登录"><i data-i="logout"></i><span>退出登录</span></button>
+  </div>
+  <div class="railFoot"><span>IP WATCH</span><span>v2.3</span></div>
 </aside>
 <main>
-  <header><div><h1 id="title">异常 IP</h1><div id="subtitle"></div></div><div class="actions"><button id="refresh" class="btn"><span data-i="reload"></span>刷新</button><button id="manual" class="btn solid"><span data-i="plus"></span>手动封禁</button></div></header>
+  <span class="srOnly" id="loadStatus" role="status"></span>
+  <div id="progress" class="loaderTrack" hidden></div>
+  <header>
+    <div class="heading"><h1 id="title">异常 IP</h1><div class="online"><i class="dot statusDot"></i><span id="sync">正在加载日志</span></div></div>
+    <div class="actions">
+      <div id="time" role="group" aria-label="统计时间范围"><button data-time="1h" aria-pressed="false">1 小时</button><button class="selected" data-time="24h" aria-pressed="true">24 小时</button><button data-time="7d" aria-pressed="false">7 天</button></div>
+      <button id="refresh" class="btn" aria-label="刷新数据" title="刷新数据"><i data-i="refresh"></i></button>
+      <button id="manual" class="btn solid"><i data-i="plus"></i>手动封禁</button>
+    </div>
+  </header>
+  <div id="warning" role="alert" hidden></div>
+  <div id="cards" aria-label="统计概览">
+    <article><div class="metricLabel"><i data-i="activity"></i>站点请求</div><b id="webN">—</b><small>来自 Nginx 访问日志</small></article>
+    <article class="sources"><div class="metricLabel"><i data-i="globe"></i>独立 IP</div><b id="ipN">—</b><small id="ipSub">各来源合并去重</small></article>
+    <article class="risks"><div class="metricLabel"><i data-i="alert-triangle"></i>异常 IP</div><b id="riskCount">—</b><small id="highN">按规则筛选</small><canvas id="riskChart" width="180" height="180" role="img" aria-label="异常来源中的高风险占比"></canvas></article>
+    <article class="blocks"><div class="metricLabel"><i data-i="shield-check"></i>已封禁 IP</div><b id="blockCount">—</b><small id="hits">内核丢弃的包数</small></article>
+  </div>
   <section id="autoBar" class="autoBar" aria-label="自动封禁状态">
-    <div class="autoMain"><span data-i="shield"></span><div><div class="autoHeading"><strong>高风险自动封禁</strong><span id="autoState">读取中</span></div><div class="autoInfo" id="autoInfo">由服务器持续执行</div></div></div>
+    <div class="autoMain"><i data-i="shield-lock"></i><div class="autoHeading"><strong>高风险自动封禁</strong><span id="autoState">读取中</span></div><span id="autoInfo" class="autoInfo">读取防护策略</span></div>
     <button type="button" id="autoToggle" role="switch" aria-label="高风险自动封禁" aria-checked="false" disabled><span></span></button>
   </section>
-  <div id="warning" role="alert" hidden></div>
-  <div class="subbar"><div class="online"><i class="dot"></i><span id="sync">正在读取…</span></div><div id="time"><button data-time="1h">1 小时</button><button class="selected" data-time="24h">24 小时</button><button data-time="7d">7 天</button></div></div>
-  <div id="cards">
-    <article><label>站点请求<span data-i="pulse"></span></label><b id="webN">—</b><small>按 Nginx 来源地址统计</small></article>
-    <article><label>独立 IP<span data-i="globe"></span></label><b id="ipN">—</b><small>各日志来源合并去重</small></article>
-    <article class="orange"><label>异常 IP<span data-i="alert"></span></label><b id="riskCount">—</b><small id="highN">按规则筛选</small></article>
-    <article class="green"><label>已封禁<span data-i="shield"></span></label><b id="blockCount">—</b><small id="hits">按托管规则统计</small></article>
-  </div>
   <section class="panel">
-    <div class="filters"><div class="search"><span data-i="search"></span><input id="query" type="search" maxlength="15" placeholder="搜索 IP 或地址前缀" autocomplete="off" aria-label="搜索 IP 或地址前缀"></div><div class="right"><label id="highLabel"><input id="high" type="checkbox">仅高风险</label><select id="sort" aria-label="排序"><option value="rank">风险优先</option><option value="last">最近活动</option><option value="web">站点请求最多</option><option value="failed">登录异常最多</option><option value="admin">管理探测最多</option><option value="keys">建钥响应最多</option></select></div></div>
-    <div class="tablewrap"><table><thead id="thead"></thead><tbody id="rows"></tbody></table></div>
-    <div id="empty" hidden></div>
-    <footer><span id="count"></span><div><button class="btn" id="prev">上一页</button><span id="page"></span><button class="btn" id="next">下一页</button></div></footer>
+    <div class="filters"><div class="search"><span data-i="search"></span><input id="query" type="search" maxlength="15" placeholder="搜索 IP 或地址前缀" autocomplete="off" aria-label="搜索 IP 或地址前缀"><kbd>/</kbd></div><div class="right"><label id="highLabel"><input id="high" type="checkbox">仅高风险</label><select id="sort" aria-label="排序"><option value="rank">风险优先</option><option value="last">最近活动</option><option value="web">站点请求最多</option><option value="failed">登录异常最多</option><option value="admin">管理探测最多</option><option value="keys">建钥响应最多</option></select></div></div>
+    <div id="results" class="tablewrap" aria-busy="false"><table><thead id="thead"></thead><tbody id="rows"></tbody></table></div>
+    <div id="skeleton" aria-hidden="true" hidden></div>
+    <div id="empty" role="status" hidden></div>
+    <footer><span id="count" aria-live="polite"></span><div><button class="btn" id="prev" aria-label="上一页"><i data-i="chevron-left"></i>上一页</button><span id="page"></span><button class="btn" id="next" aria-label="下一页">下一页<i data-i="chevron-right"></i></button></div></footer>
   </section>
-  <div class="hint">北京时间 · 仅分析 IPv4 · 异常提示不等于入侵成功，自动策略按滚动 24 小时的可信证据复核。</div>
+  <div class="hint"><span id="subtitle">点击 IP 查看异常依据与最近事件。</span><span>北京时间 · IPv4 · 每 30 秒刷新</span></div>
 </main></div>
-<dialog id="drawer"><div class="drawerHead"><div><small>来源详情</small><h2 id="ipTitle"></h2></div><button class="plain" data-close="drawer" aria-label="关闭"><span data-i="x"></span></button></div><div id="detail"></div><div id="detailFoot"></div></dialog>
-<dialog id="autoDialog"><div class="modalTitle"><h2 id="autoTitle">高风险自动封禁</h2><button class="plain" data-close="autoDialog" aria-label="关闭"><span data-i="x"></span></button></div>
+<dialog id="drawer" aria-labelledby="ipTitle"><div class="drawerHead"><div><small>来源详情</small><h2 id="ipTitle"></h2></div><button class="plain" aria-label="关闭" data-close="drawer"><span data-i="x"></span></button></div><div id="detail"></div><div id="detailFoot"></div></dialog>
+<dialog id="autoDialog" aria-labelledby="autoTitle"><div class="modalTitle"><h2 id="autoTitle">高风险自动封禁</h2><button class="plain" aria-label="关闭" data-close="autoDialog" aria-label="关闭"><span data-i="x"></span></button></div>
 <p id="autoDesc"></p><ul class="guardNotes"><li>每约 15 秒检查新增异常。仅当最近 24 小时展示风险与可信证据都达到高风险时，才同时封禁单个 IPv4 的内核和站点访问。</li><li>SSH 密码失败 5 次、root 失败 3 次或尝试 3 个不同无效用户名，任一项即为高风险。近 24 小时 SSH 登录成功的来源除外。</li><li>站点仅信任直连和经 Cloudflare 校验的来源。单纯 UFW 丢包只提示。</li><li>跳过本机、管理来源、代理节点及已封禁地址。手动解封后保护 24 小时。</li><li>每轮最多 4 个，10 分钟最多 20 个。封禁持续到手动解除。</li></ul>
 <p id="autoError" role="alert"></p><div class="modalEnd"><button type="button" class="btn" data-close="autoDialog">取消</button><button type="button" class="btn solid" id="autoConfirm">确认</button></div></dialog>
-<dialog id="action"><form id="operate" autocomplete="off"><div class="modalTitle"><h2 id="actionName"></h2><button class="plain" type="button" data-close="action" aria-label="关闭"><span data-i="x"></span></button></div><p id="explain"></p><label for="ip">目标 IPv4</label><input type="text" id="ip" required maxlength="15" placeholder="输入单个公网 IPv4"><label for="note">操作备注</label><input id="note" maxlength="80" placeholder="可选，最多 80 字"><label class="agree"><input type="checkbox" required id="agree"><span id="agreeText"></span></label><div id="error" role="alert"></div><div class="modalEnd"><button class="btn" type="button" data-close="action">取消</button><button class="btn" id="submit">确认</button></div></form></dialog>
-<dialog id="loginHistory"><div class="modalTitle"><h2>登录记录</h2><button class="plain" data-close="loginHistory" aria-label="关闭"><span data-i="x"></span></button></div><p>最近 100 条认证记录 · 北京时间。代理报告的地址仅供核查，不代表真实身份。</p><div id="loginRows" class="tablewrap"></div></dialog>
-<dialog id="help"><div class="modalTitle"><h2>如何判定异常</h2><button class="plain" data-close="help" aria-label="关闭"><span data-i="x"></span></button></div><p>在所选时间内按来源 IP 累计。命中一项为关注；达到高风险阈值或命中两项为高风险。</p><div id="ruleTable"></div><p>SSH 按单个 IPv4 统计。root 失败包含在密码失败中；无效用户名按名称去重，探测不额外计作密码失败。三项不叠加评分。近 24 小时 SSH 登录成功的来源不自动封禁。</p><p>自动封禁固定按最近 24 小时复核，与页面的时间筛选无关。仅在开启后出现新的可信异常时处理，纯转发头或单纯 UFW 丢包不自动处置。手动解封后 24 小时内不会自动重封。</p><p>站点请求来自 Nginx，应用提示来自 Sub2API 的 client_ip，两者不相加。注册和建钥仅统计成功响应，不代表有效账号或密钥存量。</p><p>仅保留最近 7 天、最多 150 万条脱敏事件，早期数据受源日志留存限制。封禁同时匹配内核源地址和已接入站点的客户端 IP。站点目前信任所有转发来源，客户端 IP 并非身份凭据，封禁前请复核。</p></dialog>
+<dialog id="action" aria-labelledby="actionName"><form id="operate" autocomplete="off"><div class="modalTitle"><h2 id="actionName"></h2><button class="plain" aria-label="关闭" type="button" data-close="action" aria-label="关闭"><span data-i="x"></span></button></div><p id="explain"></p><label for="ip">目标 IPv4</label><input type="text" id="ip" required maxlength="15" placeholder="输入单个公网 IPv4"><label for="note">操作备注</label><input id="note" maxlength="80" placeholder="可选，最多 80 字"><label class="agree"><input type="checkbox" required id="agree"><span id="agreeText"></span></label><div id="error" role="alert"></div><div class="modalEnd"><button class="btn" type="button" data-close="action">取消</button><button class="btn" id="submit">确认</button></div></form></dialog>
+<dialog id="loginHistory" aria-label="登录记录"><div class="modalTitle"><h2>登录记录</h2><button class="plain" aria-label="关闭" data-close="loginHistory" aria-label="关闭"><span data-i="x"></span></button></div><p>最近 100 条认证记录 · 北京时间。代理报告的地址仅供核查，不代表真实身份。</p><div id="loginRows" class="tablewrap"></div></dialog>
+<dialog id="help" aria-label="判定规则"><div class="modalTitle"><h2>如何判定异常</h2><button class="plain" aria-label="关闭" data-close="help" aria-label="关闭"><span data-i="x"></span></button></div><p>在所选时间内按来源 IP 累计。命中一项为关注；达到高风险阈值或命中两项为高风险。</p><div id="ruleTable"></div><p>SSH 按单个 IPv4 统计。root 失败包含在密码失败中；无效用户名按名称去重，探测不额外计作密码失败。三项不叠加评分。近 24 小时 SSH 登录成功的来源不自动封禁。</p><p>自动封禁固定按最近 24 小时复核，与页面的时间筛选无关。仅在开启后出现新的可信异常时处理，纯转发头或单纯 UFW 丢包不自动处置。手动解封后 24 小时内不会自动重封。</p><p>站点请求来自 Nginx，应用提示来自 Sub2API 的 client_ip，两者不相加。注册和建钥仅统计成功响应，不代表有效账号或密钥存量。</p><p>仅保留最近 7 天、最多 150 万条脱敏事件，早期数据受源日志留存限制。封禁同时匹配内核源地址和已接入站点的客户端 IP。站点目前信任所有转发来源，客户端 IP 并非身份凭据，封禁前请复核。</p></dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>
