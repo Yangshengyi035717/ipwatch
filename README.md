@@ -4,6 +4,21 @@ IPWatch 是一个服务器 IP 日志管理面板。它把 Nginx、应用、SSH �
 
 这是公开的源码示例，不含生产地址、登录凭据、设备配对文件、真实日志或预编译程序。**请先替换示例配置，不能把仓库直接覆盖到运行目录。**
 
+## 界面预览
+
+截图均使用模拟数据。查看桌面端原图：[深色模式](docs/ui/dashboard-dark.webp) · [白天模式](docs/ui/dashboard-light.webp)。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/ui/dashboard-dark.webp">
+  <img src="docs/ui/dashboard-light.webp" alt="哨点桌面控制台：近 24 小时的请求量、风险分布、自动封禁状态和异常 IP 列表" width="100%">
+</picture>
+
+**移动端**：搜索异常 IP，查看 SSH 认证失败的次数，再核对自动封禁是否生效。
+
+| 异常 IP | 来源详情 | 封禁管理 |
+| :---: | :---: | :---: |
+| ![按 IP 搜索高风险来源](docs/ui/mobile-risk.webp) | ![查看 SSH 密码失败、root 失败和无效用户名统计](docs/ui/mobile-detail.webp) | ![核对封禁状态、内核丢包和站点拦截次数](docs/ui/mobile-blocks.webp) |
+
 ## 功能
 
 - 按 1 小时、24 小时或 7 天查看异常来源、最近事件、封禁状态与审计记录。
