@@ -144,7 +144,14 @@ function row(r,i){
 }
 // 环图只使用同一统计窗口的真实计数，0 个异常时不显示占比。
 let chartFrame;
-function drawRisk(high,total){
+window.addEventListener('themechange',()=>{
+  const key=$('riskChart').dataset.key;
+  if(key){
+    const [high,total]=key.split('/').map(Number);
+    drawRisk(high,total,false);
+  }
+});
+function drawRisk(high,total,animate=true){
   const canvas=$('riskChart'),ctx=canvas.getContext('2d');
   if(!ctx)return;
   const part=total?high/total:0,percent=total?Math.round(part*100)+'%':'—';
@@ -152,7 +159,7 @@ function drawRisk(high,total){
   canvas.setAttribute('aria-label',canvas.title);
   const start=performance.now(),style=getComputedStyle(canvas);
   function paint(t){
-    const k=motionOff.matches?1:Math.min(1,Math.max(0,(t-start)/480));
+    const k=!animate||motionOff.matches?1:Math.min(1,Math.max(0,(t-start)/480));
     ctx.clearRect(0,0,180,180);ctx.lineWidth=15;
     function arc(fraction,color){
       ctx.beginPath();ctx.strokeStyle=style.getPropertyValue(color);

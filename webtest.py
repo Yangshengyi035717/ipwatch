@@ -63,6 +63,18 @@ def exercise(path):
                 time.sleep(.05)
         else:
             raise RuntimeError('隔离服务启动失败')
+        for resource in ('/favicon.ico','/favicon.ico?v=2.4','/theme.js?v=2.4'):
+            con=http.client.HTTPConnection(server.HOST,server.PORT,timeout=12)
+            con.request('GET',resource,headers={'Host':webauth.DOMAIN})
+            res=con.getresponse();raw=res.read();con.close()
+            assert res.status==200,resource
+            if resource.startswith('/favicon.ico'):
+                assert res.getheader('Content-Type')=='image/x-icon'
+                assert raw[:6]==b'\0\0\1\0\5\0' and [raw[6+i*16] for i in range(5)]==[16,24,32,48,64]
+            else:
+                assert res.getheader('Content-Type')=='text/javascript; charset=utf-8'
+                assert raw==(server.BASE/'theme.js').read_bytes()
+        print('PASS: 主题脚本与五档尺寸 ICO 均可在登录前加载')
         call('webinfo',expect=403,origin='https://example.invalid')
         call('state',expect=401);call('challenge',expect=401);call('ban',expect=401)
         print('PASS: 跨域、桌面票据入口和未登录管理操作均拒绝')

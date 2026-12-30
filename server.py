@@ -216,7 +216,10 @@ def web(channel):
         raise RuntimeError('Web 降权失败')
     io=channel.makefile('rwb');lock=threading.Lock()
     files={p:(mime,(BASE/f).read_bytes()) for p,mime,f in [
-        ('/','text/html','index.html'),('/app.js','text/javascript','app.js'),('/style.css','text/css','style.css')]}
+        ('/','text/html','index.html'),('/style.css','text/css','style.css'),
+        ('/theme.js','text/javascript','theme.js'),('/app.js','text/javascript','app.js')]}
+    icon=b''.join((BASE/'favicon.ico.b64').read_bytes().split())
+    files['/favicon.ico']=('image/x-icon',base64.b64decode(icon,validate=True))
     class Handler(BaseHTTPRequestHandler):
         server_version='IPWatch'
         sys_version=''
@@ -231,7 +234,9 @@ def web(channel):
                 self.send_header('Set-Cookie',f'{COOKIE}={cookie}; Path=/; Max-Age={age}; Secure; HttpOnly; SameSite=Strict')
             if status==429:
                 self.send_header('Retry-After','300')
-            self.send_header('Content-Type',mime+'; charset=utf-8')
+            if mime.startswith('text/') or mime=='application/json':
+                mime+='; charset=utf-8'
+            self.send_header('Content-Type',mime)
             self.send_header('Cache-Control','no-store')
             self.send_header('Content-Length',str(len(content)))
             self.send_header('X-Content-Type-Options','nosniff')
