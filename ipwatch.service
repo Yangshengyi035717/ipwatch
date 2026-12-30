@@ -1,0 +1,38 @@
+[Unit]
+Description=IPWatch private event console and IPv4 policy
+After=network.target ufw.service docker.service
+StartLimitBurst=6
+StartLimitIntervalSec=120
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ipwatch
+Environment=TZ=UTC
+ExecStart=/usr/bin/python3 -EsBu /opt/ipwatch/server.py
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=full
+ReadOnlyPaths=/opt/ipwatch /www /var/log
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW CAP_DAC_READ_SEARCH CAP_SETUID CAP_SETGID
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+IPAddressDeny=any
+IPAddressAllow=localhost
+TasksMax=64
+MemoryMax=256M
+CPUQuota=35%
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

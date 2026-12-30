@@ -1,2 +1,31 @@
-# ipwatch
-ip管理面板控制服务器ip访问的次数、对服攻击服务器或者有异常的ip进行管控
+# 哨点 · IPWatch
+
+IPWatch 是一个服务器 IP 日志管理面板。它把 Nginx、应用、SSH 和 UFW 日志按公网 IPv4 汇总，展示异常依据，支持手动封禁、解封和按风险自动处置。
+
+这是公开的源码示例，不含生产地址、登录凭据、设备配对文件、真实日志或预编译程序。**请先替换示例配置，不能把仓库直接覆盖到运行目录。**
+
+## 功能
+
+- 按 1 小时、24 小时或 7 天查看异常来源、最近事件、封禁状态与审计记录。
+- 网页使用管理员密码和 TOTP；Windows 启动器使用当前用户的设备身份。管理服务仅监听本机回环地址。
+- 自动处置使用固定的滚动 24 小时窗口。SSH 密码失败 3 次关注、5 次高风险；root 密码失败 3 次或尝试 3 个不同的无效用户名也会触发高风险。
+- 只处理经复核的来源，跳过管理地址、近期成功登录的 SSH 来源等保护对象。手动解封后 24 小时内不自动重封。
+
+封禁针对整个 IPv4 的入站流量，不限于 SSH。接入 Nginx 后，站点也会根据独立标记拒绝相应请求。建议先保持自动策略关闭，核对管理来源、共享出口、反代信任链及应急登录方式。
+
+## 部署前核对
+
+服务端面向 Linux、systemd、Python 3.10+、SQLite、iptables 和 Nginx。Python 依赖包括 cryptography、qrcode 和图像后端 Pillow。Windows 启动器源码为 Launcher.cs。
+
+| 配置 | 对应文件 |
+| --- | --- |
+| 管理域名 ip.example.com、业务域名 api.example.com | webauth.py、app.js、index.html、Launcher.cs、events.py |
+| 本机公网地址 203.0.113.10、SSH 隧道目标 | origins.py、index.html、Launcher.cs |
+| 日志目录、站点来源验证、轮转 | events.py、edge-format.conf、edge.inc、edge-logrotate |
+| 服务路径、权限与隔离 | ipwatch.service、firewall.py、server.py |
+
+服务启动前还需要正确初始化保护名单和策略库、配置设备验签公钥及站点标记目录。只允许受信任的反向代理连接管理端口并设置转发头。不要把原始日志、设备密钥、数据库或真实主机配置纳入版本控制。
+
+## 验证与维护
+
+详见 [使用与维护](使用与维护.md)。测试脚本 selftest.py、autotest.py 和 webtest.py 需要在只含回环设备的独立 Linux 网络命名空间中执行，使用临时数据库和合成日志。测试中的公网格式地址仅为隔离样本，不需要连接这些地址。

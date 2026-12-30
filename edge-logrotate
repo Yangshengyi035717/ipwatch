@@ -1,0 +1,10 @@
+/var/log/ipwatch-edge.log /var/log/ipwatch-trust.log {
+    su root root
+    daily
+    maxsize 16M
+    rotate 3
+    missingok
+    notifempty
+    copytruncate
+    compress
+}
