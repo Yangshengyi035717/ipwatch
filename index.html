@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="theme-color" content="#090e15"><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>哨点 · IP 日志管理</title>
-<link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico?v=2.4">
-<script src="/theme.js?v=2.4"></script>
-<link rel="stylesheet" href="/style.css?v=2.4"><script defer src="/app.js?v=2.4"></script>
+<link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico?v=2.5">
+<script src="/theme.js?v=2.5"></script>
+<link rel="stylesheet" href="/style.css?v=2.5"><script defer src="/app.js?v=2.5"></script>
 </head>
 <body>
 <section id="boot" role="status" aria-live="polite">
@@ -15,8 +15,11 @@
 <noscript>请启用 JavaScript 后重新加载控制台。</noscript>
 <section id="gate" class="gate" hidden>
   <div class="authBox">
-    <div class="authLogo brand"><i data-i="shield-lock"></i>哨点 <small>IP WATCH</small></div>
-    <button class="btn" type="button" data-theme-toggle aria-label="切换到白天模式" title="切换到白天模式"><i data-i="sun" aria-hidden="true"></i><span>白天模式</span></button>
+    <div class="authTools">
+      <div class="authLogo brand"><i data-i="shield-lock"></i>哨点 <small>IP WATCH</small></div>
+      <button type="button" class="btn" data-palette-open aria-haspopup="dialog" aria-controls="paletteDialog" aria-label="主题配色" title="主题配色"><i data-i="palette" aria-hidden="true"></i></button>
+      <button class="btn" type="button" data-theme-toggle aria-label="切换到白天模式" title="切换到白天模式"><i data-i="sun" aria-hidden="true"></i><span>白天模式</span></button>
+    </div>
     <div class="authPanel">
       <div class="gateHead"><div class="security"><i data-i="fingerprint"></i><span id="gateBadge">身份验证</span></div><small>受管服务器</small></div>
       <h1 id="gateH">正在确认登录状态…</h1><p id="gateP"></p>
@@ -63,13 +66,14 @@
   </nav>
   <div class="caption">安全管理</div>
   <div class="navend">
+    <button type="button" data-palette-open aria-haspopup="dialog" aria-controls="paletteDialog" aria-label="主题配色" title="主题配色"><i data-i="palette" aria-hidden="true"></i><span>主题配色</span><span class="currentPalette"></span></button>
     <button type="button" data-theme-toggle aria-label="切换到白天模式" title="切换到白天模式"><i data-i="sun" aria-hidden="true"></i><span>白天模式</span></button>
     <button id="enableWeb" hidden aria-label="开通网页登录" title="开通网页登录"><i data-i="shield-check"></i><span>开通网页登录</span></button>
     <button id="authLog" aria-label="登录记录" title="登录记录"><i data-i="history"></i><span>登录记录</span></button>
     <button id="rules" aria-label="判定规则" title="判定规则"><i data-i="file-description"></i><span>判定规则</span></button>
     <button id="logout" aria-label="退出登录" title="退出登录"><i data-i="logout"></i><span>退出登录</span></button>
   </div>
-  <div class="railFoot"><span>IP WATCH</span><span>v2.4</span></div>
+  <div class="railFoot"><span>IP WATCH</span><span>v2.5</span></div>
 </aside>
 <main>
   <span class="srOnly" id="loadStatus" role="status"></span>
@@ -102,6 +106,15 @@
   </section>
   <div class="hint"><span id="subtitle">点击 IP 查看异常依据与最近事件。</span><span>北京时间 · IPv4 · 每 30 秒刷新</span></div>
 </main></div>
+<dialog id="paletteDialog" aria-labelledby="paletteTitle" closedby="any">
+  <div class="modalTitle"><h2 id="paletteTitle">主题配色</h2><button type="button" class="plain" data-close="paletteDialog" aria-label="关闭"><i data-i="x"></i></button></div>
+  <div class="modePicker" role="group" aria-label="显示模式">
+    <label><input class="srOnly" type="radio" name="displayMode" value="light"><i data-i="sun" aria-hidden="true"></i>白天模式</label>
+    <label><input class="srOnly" type="radio" name="displayMode" value="dark"><i data-i="moon" aria-hidden="true"></i>深色模式</label>
+  </div>
+  <div id="paletteOptions" role="group" aria-label="主题色"></div>
+  <div class="paletteFoot"><small id="paletteHint">选中即生效，偏好保存在此浏览器</small><button class="btn solid" type="button" data-close="paletteDialog">完成</button></div>
+</dialog>
 <dialog id="drawer" aria-labelledby="ipTitle"><div class="drawerHead"><div><small>来源详情</small><h2 id="ipTitle"></h2></div><button class="plain" aria-label="关闭" data-close="drawer"><span data-i="x"></span></button></div><div id="detail"></div><div id="detailFoot"></div></dialog>
 <dialog id="autoDialog" aria-labelledby="autoTitle"><div class="modalTitle"><h2 id="autoTitle">高风险自动封禁</h2><button class="plain" aria-label="关闭" data-close="autoDialog" aria-label="关闭"><span data-i="x"></span></button></div>
 <p id="autoDesc"></p><ul class="guardNotes"><li>每约 15 秒检查新增异常。仅当最近 24 小时展示风险与可信证据都达到高风险时，才同时封禁单个 IPv4 的内核和站点访问。</li><li>SSH 密码失败 5 次、root 失败 3 次或尝试 3 个不同无效用户名，任一项即为高风险。近 24 小时 SSH 登录成功的来源除外。</li><li>站点仅信任直连和经 Cloudflare 校验的来源。单纯 UFW 丢包只提示。</li><li>跳过本机、管理来源、代理节点及已封禁地址。手动解封后保护 24 小时。</li><li>每轮最多 4 个，10 分钟最多 20 个。封禁持续到手动解除。</li></ul>

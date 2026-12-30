@@ -6,7 +6,7 @@ IPWatch 是一个服务器 IP 日志管理面板。它把 Nginx、应用、SSH �
 
 ## 界面预览
 
-截图均使用模拟数据。查看桌面端原图：[深色模式](docs/ui/dashboard-dark.webp) · [白天模式](docs/ui/dashboard-light.webp)。
+截图均使用模拟数据。查看桌面端原图：[深色 · 深海蓝](docs/ui/dashboard-dark.webp) · [白天 · 鸢尾紫](docs/ui/dashboard-light.webp)。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/ui/dashboard-dark.webp">
@@ -21,6 +21,7 @@ IPWatch 是一个服务器 IP 日志管理面板。它把 Nginx、应用、SSH �
 
 ## 功能
 
+- 在控制台侧栏点「主题配色」，登录页和手机端点右上角的调色盘。薄荷绿、深海蓝、鸢尾紫、落日橙、蔷薇粉和石墨灰可分别搭配白天或深色模式，浏览器会记住选择。
 - 按 1 小时、24 小时或 7 天查看异常来源、最近事件、封禁状态与审计记录。
 - 网页使用管理员密码和 TOTP；Windows 启动器使用当前用户的设备身份。管理服务仅监听本机回环地址。
 - 自动处置使用固定的滚动 24 小时窗口。SSH 密码失败 3 次关注、5 次高风险；root 密码失败 3 次或尝试 3 个不同的无效用户名也会触发高风险。
