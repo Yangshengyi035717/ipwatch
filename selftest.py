@@ -50,7 +50,12 @@ def test(folder):
     fw.enforce(target,False);fw.restore();fw.restore()
     assert fw.present(target)
     assert call('state',key,view='blocks')['metrics']['blocks']==1
+    policy=call('detail',key,ip=target)['policy']
+    assert policy['block']['ip']==target and policy['block']['edge']
+    assert call('detail',key,ip=server.origins.PUBLIC_IP)['policy']['protected']
     assert not call('unban',key,ip=target,confirm=target)['blocked']
+    policy=call('detail',key,ip=target)['policy']
+    assert policy['block'] is None and policy['cooldown']
     fw.restore();assert not fw.present(target) and not fw.marker(target).exists()
     history=[a['op'] for a in call('state',key,view='audit')['rows'] if a['result']=='ok']
     assert history==['unban','ban']
@@ -67,6 +72,37 @@ def test(folder):
     item=events.parse(sample,'app','Sub2API');assert item[4]=='login' and item[5]==401
     detail=call('detail',key,ip=target)
     assert detail['info']['web']==82 and detail['info']['risk']==1 and 'omit' not in json.dumps(detail)
+    # 同一窗口的新采集不能继续返回此前缓存的空列表。
+    server.SYNC=dict(server.SYNC,updated=now)
+    assert call('state',key,view='all',q=target)['metrics']['web']==82
+    # 仅在一小时窗口测试分页，先把上一段的合成流量移到窗口以外。
+    with b.db:
+        b.db.execute('UPDATE e SET ts=? WHERE ip=?',(now-7200,target))
+        for i in range(1,20):
+            b.db.executemany('INSERT INTO e VALUES(?,?,?,?,?,?,?,?)',
+                [(now,'23.45.67.'+str(i),'ssh','AUTH','sshfail',0,'password',None)]*i)
+    server.SYNC=dict(server.SYNC,updated=now+1)
+    filters=dict(view='all',window='1h',q='23.45.67.',sort='ssh',unblocked=True)
+    initial=call('state',key,**filters)['total']
+    assert initial==19
+    addr='23.45.67.19'
+    call('ban',key,ip=addr,confirm=addr)
+    first=call('state',key,**filters)
+    last=call('state',key,page=99,**filters)
+    assert first['total']==initial-1 and first['rows'][0]['ssh']==18 and first['metrics']['blocks']==1
+    assert last['page']==2 and len(last['rows'])==initial-16 and last['rows'][-1]['ssh']==1
+    remaining=[r['ip'] for r in first['rows']+last['rows']]
+    assert len(set(remaining))==initial-1 and addr not in remaining
+    assert remaining[:18]==['23.45.67.'+str(i) for i in range(18,0,-1)]
+    assert call('state',key,high=True,**filters)['total']==14
+    assert call('state',key,view='all',q='23.45.67.1')['total']==1
+    assert call('state',key,view='blocks',unblocked=True)['total']==1
+    for invalid in ['256.1','1..2','01.2','1.2.3.4.','a.b']:
+        rejected(lambda:call('state',key,q=invalid))
+    rejected(lambda:call('state',key,unblocked='false'))
+    call('unban',key,ip=addr,confirm=addr)
+    assert call('state',key,**filters)['rows'][0]['ip']==addr
+    print('PASS: 更新后缓存失效、封禁状态复核、前缀与精确查询、SSH 排序及未封禁跨页筛选')
     call('logout',key);rejected(lambda:call('state',key));b.db.close()
     print('PASS: 增量、去重、登录解析、查询脱敏与退出失效')
 

@@ -63,7 +63,7 @@ def exercise(path):
                 time.sleep(.05)
         else:
             raise RuntimeError('隔离服务启动失败')
-        for resource in ('/favicon.ico','/favicon.ico?v=2.5','/theme.js?v=2.5','/style.css?v=2.5','/'):
+        for resource in ('/favicon.ico','/favicon.ico?v=2.6','/theme.js?v=2.6','/style.css?v=2.6','/app.js?v=2.6','/'):
             con=http.client.HTTPConnection(server.HOST,server.PORT,timeout=12)
             con.request('GET',resource,headers={'Host':webauth.DOMAIN})
             res=con.getresponse();raw=res.read();con.close()
@@ -73,10 +73,11 @@ def exercise(path):
                 assert raw[:6]==b'\0\0\1\0\5\0' and [raw[6+i*16] for i in range(5)]==[16,24,32,48,64]
             else:
                 name=resource.split('?')[0].lstrip('/') or 'index.html'
-                mime={'theme.js':'text/javascript','style.css':'text/css','index.html':'text/html'}[name]
+                mime={'app.js':'text/javascript','theme.js':'text/javascript','style.css':'text/css','index.html':'text/html'}[name]
                 assert res.getheader('Content-Type')==mime+'; charset=utf-8'
                 assert raw==(server.BASE/name).read_bytes()
                 if name=='index.html':
+                    assert b'id="unblocked"' in raw and b'id="copyIp"' in raw and b'/app.js?v=2.6' in raw
                     assert raw.count(b'data-palette-open')==2 and b'id="paletteDialog"' in raw
         print('PASS: 登录前可加载配色入口、主题脚本、样式和五档尺寸 ICO')
         call('webinfo',expect=403,origin='https://example.invalid')
@@ -96,7 +97,9 @@ def exercise(path):
             prev=otp.generate(int(time.time())-30).decode()
             call('confirm',dict(handle=data['handle'],code=prev),save_cookie=True)
         assert call('webinfo')['logged']
-        assert call('state')['metrics']['blocks']==0
+        assert call('state',dict(unblocked=True,sort='ssh'))['metrics']['blocks']==0
+        assert call('detail',dict(ip='192.0.2.51'))['policy']['protected']
+        call('state',dict(q='999.'),400)
         call('enroll',account,400);call('logout');call('state',expect=401)
         print('PASS: 终端开通码单次使用、二维码、绑定、Cookie、禁止覆盖和退出')
         call('signin',dict(account,code=prev),400)

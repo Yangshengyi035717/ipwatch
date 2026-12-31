@@ -31,6 +31,18 @@ PUBLIC_ORIGIN='https://'+DOMAIN
 SYNC={'updated':0,'errors':0,'sources':[]}
 
 
+def source_status(ip, index, protects, holds):
+    # 列表和详情使用同样的状态判定；不要用历史操作推断当前是否封禁。
+    return dict(block=index.get(ip), protected=ip in protects or bool(ip and origins.is_proxy(ip)),
+                cooldown=holds.get(ip), local=ip==origins.PUBLIC_IP)
+
+
+def policy_snapshot(client):
+    blocked,history=fw.status()
+    config,holds=fw.auto_snapshot()
+    return {r['ip']:r for r in blocked},fw.protected().union(client),holds,config,history
+
+
 class Broker:
     def __init__(self):
         modulus=base64.b64decode((BASE/'device.pub').read_text().strip(),validate=True)
@@ -108,7 +120,12 @@ class Broker:
         if route=='logins':
             return self.auth.audit()
         if route=='detail':
-            return events.detail(self.db,window,body.get('ip',''))
+            ip=body.get('ip','')
+            if not isinstance(ip,str):
+                raise fw.Rejected('无效的 IPv4 地址')
+            detail=events.detail(self.db,window,ip)
+            index,protects,holds,_,_=policy_snapshot(client)
+            return dict(detail,policy=source_status(ip,index,protects,holds))
         if route in ('ban','unban'):
             ip=body.get('ip','')
             if not ip or ip!=body.get('confirm'):
@@ -120,21 +137,29 @@ class Broker:
 
     def state(self,window,p,client):
         view=p.get('view','risk'); q=p.get('q','').strip()
-        if not re.fullmatch(r'[0-9.]{0,15}',q):
-            raise fw.Rejected('只支持 IPv4 或地址前缀')
+        if view not in ('risk','all','blocks','audit'):
+            raise fw.Rejected('列表无效')
+        if not isinstance(p.get('unblocked',False),bool) or not isinstance(p.get('high',False),bool):
+            raise fw.Rejected('筛选条件无效')
+        if q:
+            parts=q.removesuffix('.').split('.')
+            if q.count('.')>3 or any(not re.fullmatch(r'0|[1-9][0-9]{0,2}',v) or int(v)>255 for v in parts):
+                raise fw.Rejected('请输入有效的 IPv4 或地址前缀')
         page=max(1,int(p.get('page',1)))
+        # 只在同一轮采集内复用汇总，避免同步时间前进而列表还是上一轮。
+        snapshot=SYNC
         stamp=time.monotonic(); cached=self.cache.get(window)
-        if not cached or stamp-cached[0]>=24:
+        if not cached or cached[0] is not snapshot or stamp-cached[1]>=24:
             rows=events.summary(self.db,window)
-            self.cache[window]=(stamp,rows)
+            totals=dict(web=sum(r['web'] for r in rows),ips=len(rows),risk=sum(r['risk']>0 for r in rows),
+                        high=sum(r['risk']==2 for r in rows))
+            self.cache[window]=(snapshot,stamp,rows,totals)
         else:
-            rows=cached[1]
-        blocked,history=fw.status(); index={r['ip']:r for r in blocked}
-        protects=fw.protected().union(client)
-        config,holds=fw.auto_snapshot()
-        metrics={'web':sum(r['web'] for r in rows),'ips':len(rows),'risk':sum(r['risk']>0 for r in rows),
-                 'high':sum(r['risk']==2 for r in rows),'blocks':len(blocked),
-                 'hits':sum(r['hits'] or 0 for r in blocked),'drift':sum(r['hits'] is None or not r['edge'] for r in blocked)}
+            rows,totals=cached[2:]
+        index,protects,holds,config,history=policy_snapshot(client)
+        blocked=index.values()
+        metrics=dict(totals,blocks=len(index),hits=sum(r['hits'] or 0 for r in blocked),
+                     drift=sum(r['hits'] is None or not r['edge'] for r in blocked))
         def matches(r):
             return not q or (r['ip']==q if q.count('.')==3 and not q.endswith('.') else r['ip'].startswith(q))
         if view=='blocks':
@@ -144,15 +169,15 @@ class Broker:
             found=[r for r in history if matches(r)]
         else:
             found=[r for r in rows if matches(r) and (view=='all' or r['risk'])
-                   and (not p.get('high') or r['risk']==2)]
+                   and (not p.get('high') or r['risk']==2)
+                   and (not p.get('unblocked') or r['ip'] not in index)]
             sort=p.get('sort','rank')
-            if sort not in ('rank','web','last','failed','admin','keys'):
+            if sort not in ('rank','web','last','failed','admin','keys','ssh'):
                 raise fw.Rejected('排序无效')
-            found.sort(key=lambda r:(r[sort],r['failed']+r['admin'],r['web'],r['last']),reverse=True)
+            found.sort(key=lambda r:(r[sort],r['failed']+r['admin'],r['web'],r['last'],r['ip']),reverse=True)
         count=len(found);pages=max(1,(count+14)//15);page=min(page,pages)
-        data=[dict(r,block=index.get(r['ip']),protected=r['ip'] in protects or bool(r['ip'] and origins.is_proxy(r['ip'])),
-                   cooldown=holds.get(r['ip']),local=r['ip']==origins.PUBLIC_IP) for r in found[(page-1)*15:page*15]]
-        return dict(rows=data,total=count,pages=pages,page=page,metrics=metrics,sync=SYNC,automatic=config)
+        data=[dict(r,**source_status(r['ip'],index,protects,holds)) for r in found[(page-1)*15:page*15]]
+        return dict(rows=data,total=count,pages=pages,page=page,metrics=metrics,sync=snapshot,automatic=config)
 
 
 def sync_loop():
