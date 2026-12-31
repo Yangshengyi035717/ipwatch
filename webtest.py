@@ -63,7 +63,7 @@ def exercise(path):
                 time.sleep(.05)
         else:
             raise RuntimeError('隔离服务启动失败')
-        for resource in ('/favicon.ico','/favicon.ico?v=2.6','/theme.js?v=2.6','/style.css?v=2.6','/app.js?v=2.6','/'):
+        for resource in ('/favicon.ico','/favicon.ico?v=2.7','/theme.js?v=2.7','/style.css?v=2.7','/app.js?v=2.7','/'):
             con=http.client.HTTPConnection(server.HOST,server.PORT,timeout=12)
             con.request('GET',resource,headers={'Host':webauth.DOMAIN})
             res=con.getresponse();raw=res.read();con.close()
@@ -77,11 +77,17 @@ def exercise(path):
                 assert res.getheader('Content-Type')==mime+'; charset=utf-8'
                 assert raw==(server.BASE/name).read_bytes()
                 if name=='index.html':
-                    assert b'id="unblocked"' in raw and b'id="copyIp"' in raw and b'/app.js?v=2.6' in raw
+                    assert b'id="unblocked"' in raw and b'id="copyIp"' in raw and b'/app.js?v=2.7' in raw
+                    assert b'IP Geolocation by DB-IP' in raw
                     assert raw.count(b'data-palette-open')==2 and b'id="paletteDialog"' in raw
-        print('PASS: 登录前可加载配色入口、主题脚本、样式和五档尺寸 ICO')
+        con=http.client.HTTPConnection(server.HOST,server.PORT,timeout=12)
+        con.request('GET','/dbip-city-lite.mmdb',headers={'Host':webauth.DOMAIN})
+        assert con.getresponse().status==404
+        con.close()
+        print('PASS: 登录前可加载配色入口、主题脚本、样式和五档尺寸 ICO，离线库不可下载')
         call('webinfo',expect=403,origin='https://example.invalid')
         call('state',expect=401);call('challenge',expect=401);call('ban',expect=401)
+        call('detail',dict(ip='192.0.2.51'),401);call('logins',expect=401)
         print('PASS: 跨域、桌面票据入口和未登录管理操作均拒绝')
         account=dict(account='tester',password=secrets.token_urlsafe(22))
         call('enroll',account,400)
@@ -98,7 +104,8 @@ def exercise(path):
             call('confirm',dict(handle=data['handle'],code=prev),save_cookie=True)
         assert call('webinfo')['logged']
         assert call('state',dict(unblocked=True,sort='ssh'))['metrics']['blocks']==0
-        assert call('detail',dict(ip='192.0.2.51'))['policy']['protected']
+        detail=call('detail',dict(ip='192.0.2.51'))
+        assert detail['policy']['protected'] and detail['geo']['status']=='private'
         call('state',dict(q='999.'),400)
         call('enroll',account,400);call('logout');call('state',expect=401)
         print('PASS: 终端开通码单次使用、二维码、绑定、Cookie、禁止覆盖和退出')
@@ -107,6 +114,7 @@ def exercise(path):
         call('signin',dict(account,code=nowcode),save_cookie=True)
         logs=call('logins')['rows']
         assert logs[0]['kind']=='login' and logs[0]['ok']==1
+        assert logs[0]['geo']['status']==logs[0]['peerGeo']['status']=='private'
         assert account['password'] not in json.dumps(logs)
         call('logout');call('signin',dict(account,code=nowcode),400)
         call('signin',dict(account,code='bad'),400)

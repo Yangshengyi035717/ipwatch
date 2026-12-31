@@ -168,8 +168,25 @@ $('autoConfirm').onclick=async()=>{
   catch(e){$('autoError').textContent=e.message}finally{busy($('autoConfirm'),false)}
 };
 function pendingRule(block){return block.hits==null||!block.edge}
+function geoText(geo,full=false){
+  if(geo?.status==='private')return '本地或非公网地址';
+  if(geo?.status==='unavailable')return '归属地库不可用';
+  if(geo?.status!=='ok')return '归属地未知';
+  const {country,region,city}=geo;
+  const names=full?[country,region,city]:[country,city||region];
+  const place=[...new Set(names.filter(Boolean))].join(' · ');
+  return place?(place+(full&&!city?'（城市未收录）':'')):'归属地未知';
+}
+function geoLine(geo){
+  return '<span class="geoLine" title="'+html(geoText(geo,true))+'"><i data-i="pin" aria-hidden="true"></i><span>'+html(geoText(geo))+'</span></span>';
+}
+function geoDetail(geo){
+  const edition=geo?.month?'DB-IP · '+html(geo.month):'';
+  const note=geo?.status==='ok'?'<small>仅表示网络出口的大致位置，代理或 VPN 可能改变结果。</small>':'';
+  return '<section class="geoDetail"><div><i data-i="pin" aria-hidden="true"></i>IP 归属地<small>'+edition+'</small></div><strong>'+html(geoText(geo,true))+'</strong>'+note+'</section>';
+}
 function row(r,i){
-  const ip=!r.ip?'<span class="muted">系统设置</span>':'<button class="ip" data-open="'+i+'">'+html(r.ip)+'</button>';
+  const ip=!r.ip?'<span class="muted">系统设置</span>':'<button class="ip" data-open="'+i+'">'+html(r.ip)+'</button>'+geoLine(r.geo);
   const ops='<div class="ops"><button class="link" data-open="'+i+'">详情</button>'+actionButton(r,i)+'</div>';
   if(state.view==='audit')return cells([stamp(r.ts),ip,({ban:'手动封禁',unban:'解封',import:'规则导入',autoban:'自动封禁',auto_on:'开启策略',auto_off:'暂停策略'})[r.op]||'操作',r.result==='ok'?pill('已完成','good'):pill('失败','r2'),'<div class="why">'+html(r.note||'—')+'</div>']);
   if(state.view==='blocks')return cells([ip+(r.local?'<span class="mini localWarn">本机公网地址 · 请核对</span>':''),pendingRule(r.block)?pill('待恢复','r1'):pill('已生效','good'),num(r.block.hits),num(r.edgeHits||0),stamp(r.block.since),'<div class="why">'+html(r.block.note||'—')+'</div>',ops]);
@@ -207,9 +224,9 @@ function drawRisk(high,total,animate=true){
   cancelAnimationFrame(chartFrame);paint(start);
 }
 const heads={
-  blocks:['IP 地址','策略状态','内核丢包','站点拦截','纳管时间','备注','操作'],
-  audit:['操作时间','IP 地址','操作类型','结果','备注'],
-  risk:['IP 地址','风险等级','异常依据','站点请求','登录异常','最近活动','操作']
+  blocks:['IP / 归属地','策略状态','内核丢包','站点拦截','纳管时间','备注','操作'],
+  audit:['操作时间','IP / 归属地','操作类型','结果','备注'],
+  risk:['IP / 归属地','风险等级','异常依据','站点请求','登录异常','最近活动','操作']
 };
 function columns(){
   const cols=[...(heads[state.view]||heads.risk)];
@@ -313,7 +330,7 @@ async function details(r){
     const stats=x?'<div class="ipline">'+tag(x)+html(x.reasons.join(' · '))+'</div><p>'+stamp(x.first)+' 至 '+stamp(x.last)+' · 北京时间</p><div class="counts">'+Object.entries(values).map(([k,v])=>'<div>'+v+'<b>'+num(x[k])+'</b></div>').join('')+'</div>':'所选时间内没有活动。';
     const sites=d.top.length?'<h3>访问站点</h3>'+table(['日志名称','请求'],d.top.map(v=>[html(v.site),num(v.n)])):'';
     const rec=d.recent.length?'<h3>最近事件</h3>'+table(['时间','来源','事件','状态'],d.recent.map(v=>[stamp(v.ts),html(v.site),html(eventName(v)),v.code?num(v.code):'—'])):'';
-    $('detail').innerHTML=stats+(x&&(x.ssh||x.sshInvalid||x.sshok)?'<p>SSH：root 失败已计入密码失败。无效用户名按不同名称去重，探测记录不重复算作密码失败。近 24 小时有 SSH 成功登录的来源不自动封禁。</p>':'')+'<p>最近 '+({'1h':'1 小时','24h':'24 小时','7d':'7 天'})[state.window]+' · 同一请求可能同时出现在站点与应用日志中。代理来源未经独立验证，请勿仅凭单条日志封禁。2xx 表示接口响应，并非业务落库凭据。</p>'+sites+rec;
+    $('detail').innerHTML=geoDetail(d.geo)+stats+(x&&(x.ssh||x.sshInvalid||x.sshok)?'<p>SSH：root 失败已计入密码失败。无效用户名按不同名称去重，探测记录不重复算作密码失败。近 24 小时有 SSH 成功登录的来源不自动封禁。</p>':'')+'<p>最近 '+({'1h':'1 小时','24h':'24 小时','7d':'7 天'})[state.window]+' · 同一请求可能同时出现在站点与应用日志中。代理来源未经独立验证，请勿仅凭单条日志封禁。2xx 表示接口响应，并非业务落库凭据。</p>'+sites+rec;
     // 打开抽屉后重新核对状态，不从旧列表推断封禁或保护状态。
     opened={...d.policy,ip:r.ip};
     const block=opened.block;
@@ -412,7 +429,8 @@ $('authLog').onclick=async()=>{
     const kinds={setup:'开通网页',verify:'绑定认证',login:'网页登录',desktop:'桌面登录',logout:'退出'};
     const headers=['时间','操作','来源','连接对端','结果'];
     if(!r.rows.length){$('loginRows').textContent='暂无登录记录';return}
-    $('loginRows').innerHTML=table(headers,r.rows.map(v=>[stamp(v.ts),kinds[v.kind]||'认证',html(v.source),html(v.peer),v.ok?pill('成功','good'):pill('失败','r2')]));
+    $('loginRows').innerHTML=table(headers,r.rows.map(v=>[stamp(v.ts),kinds[v.kind]||'认证',
+      html(v.source)+geoLine(v.geo),html(v.peer)+geoLine(v.peerGeo),v.ok?pill('成功','good'):pill('失败','r2')]));
     annotate($('loginRows').querySelector('tbody'),headers);
   }catch(err){if(id===logSeq&&session)$('loginRows').textContent=err.message}
 };

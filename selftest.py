@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import time
 from datetime import datetime, timezone
+from unittest.mock import patch
 from cryptography.hazmat.primitives.asymmetric import rsa,padding
 from cryptography.hazmat.primitives import hashes
 import server
@@ -49,8 +50,11 @@ def test(folder):
     rejected(lambda: call('ban',key,ip=target,confirm=target))
     fw.enforce(target,False);fw.restore();fw.restore()
     assert fw.present(target)
-    assert call('state',key,view='blocks')['metrics']['blocks']==1
-    policy=call('detail',key,ip=target)['policy']
+    blocked=call('state',key,view='blocks')
+    assert blocked['metrics']['blocks']==1
+    detail=call('detail',key,ip=target)
+    assert detail['geo']==blocked['rows'][0]['geo']==b.geo.lookup(target)
+    policy=detail['policy']
     assert policy['block']['ip']==target and policy['block']['edge']
     assert call('detail',key,ip=server.origins.PUBLIC_IP)['policy']['protected']
     assert not call('unban',key,ip=target,confirm=target)['blocked']
@@ -87,8 +91,13 @@ def test(folder):
     assert initial==19
     addr='23.45.67.19'
     call('ban',key,ip=addr,confirm=addr)
-    first=call('state',key,**filters)
-    last=call('state',key,page=99,**filters)
+    with patch.object(b.geo,'lookup',wraps=b.geo.lookup) as lookup:
+        first=call('state',key,**filters)
+        assert lookup.call_count==15
+        last=call('state',key,page=99,**filters)
+        assert [c.args[0] for c in lookup.call_args_list]==[r['ip'] for r in first['rows']+last['rows']]
+    assert first['rows'][0]['geo']==call('detail',key,ip=first['rows'][0]['ip'])['geo']
+    print('PASS: 归属地仅查询本页、列表与来源详情一致')
     assert first['total']==initial-1 and first['rows'][0]['ssh']==18 and first['metrics']['blocks']==1
     assert last['page']==2 and len(last['rows'])==initial-16 and last['rows'][-1]['ssh']==1
     remaining=[r['ip'] for r in first['rows']+last['rows']]

@@ -1,4 +1,4 @@
-/* 哨点 2.6 · 工作台 */
+/* 哨点 2.7 · 工作台 */
 /* 页面与配色预览共用同一组色值；风险、健康和封禁状态不跟随主题色。 */
 :root,[data-accent=mint]{--night:#53e7c4;--day:#007460;--nightBg:#090e15;--dayBg:#f3f6fa}
 [data-accent=blue]{--night:#77b6ff;--day:#195bc7;--nightBg:#080f20;--dayBg:#eff4fd}
@@ -118,6 +118,10 @@ table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;fon
 td,th{padding:14px 12px;border-bottom:1px solid var(--hair)}th{font-weight:500;font-size:12px;letter-spacing:.2px;padding-block:11px;background:var(--control);color:var(--soft);border-top:1px solid var(--hair)}
 td:first-child,th:first-child{padding-left:20px}td:last-child,th:last-child{padding-right:20px}td:last-child{width:1%}tbody tr{transition:background-color .15s}tbody tr:hover{background:var(--raised)}
 .ip{font:600 14px/1.4 var(--mono);color:var(--ink);letter-spacing:.05px}.ip:hover{color:var(--accent)}.mini{display:block;font-size:11px;color:var(--soft);margin-top:3px;white-space:normal}.mini.blocked{color:var(--success)}
+[data-i="pin"]{--art:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 22C9 19 4 14.5 4 10a8 8 0 1 1 16 0c0 4.5-5 9-8 12Z'/%3E%3Ccircle cx='12' cy='10' r='2.75'/%3E%3C/svg%3E")}
+.geoLine{display:flex;align-items:flex-start;gap:4px;max-width:190px;margin-top:3px;white-space:normal;overflow-wrap:anywhere;color:var(--soft);font:12px/1.45 'Segoe UI','PingFang SC','Microsoft YaHei UI',sans-serif}
+.geoLine i{width:13px;height:13px;margin-top:2px}.geoLine span{min-width:0}
+.geoCredit{margin:0 2px 12px;color:var(--soft);font-size:12px}.geoCredit a{color:inherit;text-underline-offset:3px}.geoCredit a:hover{color:var(--accent)}
 .pill{display:inline-flex;gap:6px;padding:4px 9px;border-radius:6px;color:var(--soft);background:var(--badge);font-size:12px;font-weight:500;white-space:nowrap;line-height:1.35}
 .pill:before{content:'';width:6px;height:6px;border-radius:100%;background:currentColor}.r2{background:var(--danger);color:var(--red)}.r1{background:var(--caution);color:var(--amber)}.good{background:var(--good);color:var(--success)}
 .why{white-space:normal;overflow-wrap:anywhere;max-width:320px;min-width:120px;color:var(--label);line-height:1.7}.muted{color:var(--soft)}.ops{gap:17px}.ops .link:first-child{color:var(--detail)}
@@ -147,7 +151,11 @@ body:has(dialog[open]){overflow:hidden}dialog::backdrop{background:var(--backdro
 #detailFoot:empty{display:none}#detailFoot button{padding:8px 18px;border:1px solid currentColor;border-radius:8px;text-decoration:none}#detailFoot button:hover{background:var(--raised)}#detail{padding:20px 24px;overflow:auto}
 #ipTitle{font:600 24px/1.3 var(--mono);margin-top:4px}.ipline{gap:12px;font-size:13px;color:var(--label)}.counts{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;background:var(--line);gap:1px;overflow:hidden}
 .counts div{background:var(--control);display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:13px;color:var(--sub);padding:11px 13px}.counts b{font-family:var(--mono);color:var(--ink);overflow-wrap:anywhere}
-dialog td,dialog th{padding:10px 9px!important;font-size:12px;width:auto!important}dialog table{white-space:normal;overflow-wrap:anywhere}#loginHistory{width:min(695px,96vw)}#loginHistory td:first-child{white-space:nowrap}
+.geoDetail{border:1px solid var(--line);border-radius:10px;background:var(--wash);padding:12px 14px;margin-bottom:17px;overflow-wrap:anywhere}
+.geoDetail>div{display:flex;align-items:center;gap:5px;color:var(--accent);font-size:12px;font-weight:600}.geoDetail i{width:16px;height:16px}
+.geoDetail small{margin-left:auto;font-weight:400}.geoDetail strong{display:block;font-size:16px;line-height:1.5;margin-top:5px}.geoDetail>small{display:block;margin-top:4px}
+dialog td,dialog th{padding:10px 9px!important;font-size:12px;width:auto!important}dialog table{white-space:normal;overflow-wrap:anywhere}#loginHistory{width:min(780px,96vw)}#loginHistory td:first-child{white-space:nowrap}
+#loginRows td:nth-child(2),#loginRows th{white-space:nowrap}
 /* 外观选择器：原生单选框负责焦点、方向键和选中状态。 */
 [data-i="palette"]{--art:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18c1.8 0 2.4-1.6 1.4-3.1-1.2-1.8.2-3.6 2.2-3.6h2c2.4 0 3.4-1.7 3.4-3.5C21 6.7 16.9 3 12 3Z'/%3E%3Cpath d='M7 12h.6M9.7 8h.6M14.5 7.8h.6M17.4 10.5h.6' stroke-width='2.6'/%3E%3C/svg%3E")}
 [data-palette-open] i{color:var(--accent)}.navend [data-palette-open]{gap:8px}.currentPalette{margin-left:auto;font-size:11px;color:var(--accent)}
@@ -215,7 +223,10 @@ dialog[open],.authBox,#shell>main,#webForm,#bindForm{animation:arrive .24s ease-
   #rows td:nth-child(4):before,#rows td:nth-child(5):before,[data-view=blocks] #rows td:nth-child(3):before{content:attr(data-label);white-space:nowrap;color:var(--soft);font-size:12px}
   #rows td:nth-child(6){grid-column:1/3;font-size:12px}#rows td:nth-child(7){grid-column:3;justify-self:end}.ops{gap:18px}.ops button{min-height:36px}
   [data-view=blocks] #rows td:nth-child(3){grid-column:1;display:flex;gap:6px}[data-view=blocks] #rows td:nth-child(4){grid-column:2/4}[data-view=blocks] #rows td:nth-child(5){grid-column:1/-1}
-  [data-view=audit] #rows td:first-child{color:var(--soft)}[data-view=audit] #rows td:nth-child(3){grid-column:1/3}[data-view=audit] #rows td:nth-child(4){grid-area:2/3;justify-self:end}[data-view=audit] #rows td:nth-child(5){grid-column:1/4}[data-view=audit] #rows td:before{display:none}
+  .geoLine{max-width:none}.geoCredit{text-align:center}
+  [data-view=audit] #rows tr{grid-template-columns:minmax(0,1fr) auto}
+  [data-view=audit] #rows td:first-child{grid-area:2/1;color:var(--soft)}[data-view=audit] #rows td:nth-child(2){grid-area:1/1;text-align:left}
+  [data-view=audit] #rows td:nth-child(3){grid-area:1/2;justify-self:end}[data-view=audit] #rows td:nth-child(4){grid-area:2/2;justify-self:end}[data-view=audit] #rows td:nth-child(5){grid-column:1/-1}[data-view=audit] #rows td:before{display:none}
   .boneRow{grid-template-columns:2fr 1fr auto;min-height:124px;gap:11px;padding:16px}.boneRow i:nth-child(1),.boneRow i:nth-child(4){grid-column:1/3}.boneRow i:nth-child(3){grid-column:1/-1}.boneRow i:nth-child(n+6){display:none}
   .shelf .boneRow{display:flex;padding:8px 0}.shelf .boneRow i{width:33%}.hint{flex-direction:column;text-align:center;gap:5px}footer{border-top:1px solid var(--line)}
 }
@@ -239,7 +250,7 @@ dialog[open],.authBox,#shell>main,#webForm,#bindForm{animation:arrive .24s ease-
 .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:550px){
   #loginRows table,#loginRows tbody{display:block;min-width:0}
-  #loginRows thead{display:none}#loginRows tr{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  #loginRows thead{display:none}#loginRows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
   #loginRows td{display:block;padding:4px 0!important;border:none}#loginRows td:nth-child(2){justify-self:end}
   #loginRows td:nth-child(3),#loginRows td:nth-child(4){grid-column:1/-1;font-family:var(--mono);color:var(--soft)}
   #loginRows td:nth-child(3):before,#loginRows td:nth-child(4):before{content:attr(data-label);margin-right:13px;font:12px 'Microsoft YaHei UI',sans-serif}

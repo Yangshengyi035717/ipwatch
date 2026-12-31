@@ -19,6 +19,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa, padding
 import events
 import automatic
 import origins
+from geo import GeoLocator
 from webauth import WebAuth, DOMAIN, TTL, Throttled
 import firewall as fw
 
@@ -49,6 +50,7 @@ class Broker:
         self.device=rsa.RSAPublicNumbers(65537,int.from_bytes(modulus,'big')).public_key()
         self.pending={};self.tickets={};self.sessions={};self.cache={}
         self.auth=WebAuth(fw.ROOT)
+        self.geo=GeoLocator(BASE/'dbip-city-lite.mmdb')
         self.db=events.dbopen()
         events.setup(self.db)
 
@@ -118,14 +120,18 @@ class Broker:
                 raise fw.Rejected('请先刷新自动封禁设置')
             return fw.set_auto(body.get('enabled'),body['revision'])
         if route=='logins':
-            return self.auth.audit()
+            audit=self.auth.audit()
+            for row in audit['rows']:
+                row['geo']=self.geo.lookup(row['source'])
+                row['peerGeo']=self.geo.lookup(row['peer'])
+            return audit
         if route=='detail':
             ip=body.get('ip','')
             if not isinstance(ip,str):
                 raise fw.Rejected('无效的 IPv4 地址')
             detail=events.detail(self.db,window,ip)
             index,protects,holds,_,_=policy_snapshot(client)
-            return dict(detail,policy=source_status(ip,index,protects,holds))
+            return dict(detail,geo=self.geo.lookup(ip),policy=source_status(ip,index,protects,holds))
         if route in ('ban','unban'):
             ip=body.get('ip','')
             if not ip or ip!=body.get('confirm'):
@@ -176,7 +182,9 @@ class Broker:
                 raise fw.Rejected('排序无效')
             found.sort(key=lambda r:(r[sort],r['failed']+r['admin'],r['web'],r['last'],r['ip']),reverse=True)
         count=len(found);pages=max(1,(count+14)//15);page=min(page,pages)
-        data=[dict(r,**source_status(r['ip'],index,protects,holds)) for r in found[(page-1)*15:page*15]]
+        # 仅查询筛选后本页的 IP，不修改共享汇总或将地名写进策略。
+        data=[dict(r,geo=self.geo.lookup(r['ip']) if r['ip'] else None,
+                   **source_status(r['ip'],index,protects,holds)) for r in found[(page-1)*15:page*15]]
         return dict(rows=data,total=count,pages=pages,page=page,metrics=metrics,sync=snapshot,automatic=config)
 
 

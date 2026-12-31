@@ -5,6 +5,8 @@ __pycache__/
 .env*
 *.db*
 *.sqlite*
+*.mmdb*
+maxminddb*/
 *.log*
 *.key
 *.pem
