@@ -24,10 +24,10 @@ IPWatch 是一个服务器 IP 日志管理面板。它把 Nginx、应用、SSH �
 
 另提供一个独立、离线的哨点 TOTP 验证器 Android APK。它兼容 RFC 6238、HMAC-SHA1、6 位、30 秒周期；仅访问固定 HTTPS 更新清单，密钥使用 Android Keystore 加密保存在本机。
 
-2.0.4 修复 MIUI 与 Android 12+ 的 PendingIntent 安装回调；同时复用已下载且已校验的安装包，优化在线升级弹窗、移动端顶部安全区与扫码绑定。
+2.0.5 增加微信风格扫一扫界面、扫描框、扫描线、闪光灯和手动输入入口；同时保留 MIUI 安装回调修复与更新包复用。
 
 
-[下载哨点验证器 2.0.4 APK](android-authenticator/releases/%E5%93%A8%E7%82%B9%E9%AA%8C%E8%AF%81%E5%99%A8-2.0.4.apk) · [校验和与使用说明](android-authenticator/README.md)
+[下载哨点验证器 2.0.5 APK](android-authenticator/releases/%E5%93%A8%E7%82%B9%E9%AA%8C%E8%AF%81%E5%99%A8-2.0.5.apk) · [校验和与使用说明](android-authenticator/README.md)
 
 APK 只支持粘贴首次绑定页面提供的 Base32 密钥或 otpauth URI，不包含签名私钥、密码或生产配置。
 
