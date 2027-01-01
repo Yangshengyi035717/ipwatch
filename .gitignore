@@ -19,6 +19,7 @@ maxminddb*/
 *.dll
 *.pdb
 *.png
+!docs/ui/*.png
 *.zip
 *.bak
 *.local.*

@@ -6,18 +6,18 @@ IPWatch 是一个服务器 IP 日志管理面板。它把 Nginx、应用、SSH �
 
 ## 界面预览
 
-截图均使用模拟数据。查看桌面端原图：[深色 · 深海蓝](docs/ui/dashboard-dark.webp) · [白天 · 鸢尾紫](docs/ui/dashboard-light.webp)。
+截图均使用模拟数据。查看桌面端原图：[深色 · 深海蓝](docs/ui/dashboard-dark.png) · [白天 · 鸢尾紫](docs/ui/dashboard-light.png)。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/ui/dashboard-dark.webp">
-  <img src="docs/ui/dashboard-light.webp" alt="哨点桌面控制台：近 24 小时的请求量、风险分布、自动封禁状态和异常 IP 列表" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/ui/dashboard-dark.png">
+  <img src="docs/ui/dashboard-light.png" alt="哨点桌面控制台：近 24 小时的请求量、风险分布、自动封禁状态和异常 IP 列表" width="100%">
 </picture>
 
 **移动端**：搜索异常 IP，查看 SSH 认证失败的次数，再核对自动封禁是否生效。
 
 | 异常 IP | 来源详情 | 封禁管理 |
 | :---: | :---: | :---: |
-| ![按 IP 搜索高风险来源](docs/ui/mobile-risk.webp) | ![查看 SSH 密码失败、root 失败和无效用户名统计](docs/ui/mobile-detail.webp) | ![核对封禁状态、内核丢包和站点拦截次数](docs/ui/mobile-blocks.webp) |
+| ![按 IP 搜索高风险来源](docs/ui/mobile-risk.png) | ![查看 SSH 密码失败、root 失败和无效用户名统计](docs/ui/mobile-detail.png) | ![核对封禁状态、内核丢包和站点拦截次数](docs/ui/mobile-blocks.png) |
 
 
 ## 安卓验证器
