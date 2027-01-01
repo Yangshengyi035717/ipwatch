@@ -27,7 +27,7 @@ IPWatch 是一个服务器 IP 日志管理面板。它把 Nginx、应用、SSH �
 2.0.6 修复 PackageInstaller Files still open 安装错误；同时保留微信风格扫一扫界面、扫描框、扫描线、闪光灯和手动输入入口。
 
 
-[下载哨点验证器 2.0.6 APK](android-authenticator/releases/%E5%93%A8%E7%82%B9%E9%AA%8C%E8%AF%81%E5%99%A8-2.0.6.apk) · [校验和与使用说明](android-authenticator/README.md)
+[下载哨点验证器 2.0.6 APK（GitHub Release）](https://github.com/Yangshengyi035717/ipwatch/releases/download/v2.0.6/ipwatch-authenticator-2.0.6.apk) · [仓库中的 APK 文件](android-authenticator/releases/%E5%93%A8%E7%82%B9%E9%AA%8C%E8%AF%81%E5%99%A8-2.0.6.apk) · [校验和与使用说明](android-authenticator/README.md)
 
 APK 只支持粘贴首次绑定页面提供的 Base32 密钥或 otpauth URI，不包含签名私钥、密码或生产配置。
 
