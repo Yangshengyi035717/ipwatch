@@ -19,6 +19,15 @@ IPWatch 是一个服务器 IP 日志管理面板。它把 Nginx、应用、SSH �
 | :---: | :---: | :---: |
 | ![按 IP 搜索高风险来源](docs/ui/mobile-risk.webp) | ![查看 SSH 密码失败、root 失败和无效用户名统计](docs/ui/mobile-detail.webp) | ![核对封禁状态、内核丢包和站点拦截次数](docs/ui/mobile-blocks.webp) |
 
+
+## 安卓验证器
+
+另提供一个独立、离线的哨点 TOTP 验证器 Android APK。它兼容 RFC 6238、HMAC-SHA1、6 位、30 秒周期，不申请网络权限；密钥使用 Android Keystore 加密保存在本机。
+
+[下载哨点验证器 1.0.0 APK](android-authenticator/releases/%E5%93%A8%E7%82%B9%E9%AA%8C%E8%AF%81%E5%99%A8-1.0.0.apk) · [校验和与使用说明](android-authenticator/README.md)
+
+APK 只支持粘贴首次绑定页面提供的 Base32 密钥或 otpauth URI，不包含签名私钥、密码或生产配置。
+
 ## 功能
 
 - **离线 IP 归属地**：在异常 IP、全部来源、封禁管理和操作记录下查看国家或地区、城市，点 IP 展开省州及数据库月份。登录记录区分访问来源与连接对端。网络出口位置仅供参考，不参与防护决策，也不会向外部接口发送 IP。
