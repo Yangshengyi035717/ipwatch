@@ -11,7 +11,7 @@
 
 ## 安装
 
-在安卓手机上允许安装此本地 APK，然后打开 dist/哨点验证器-2.0.1.apk。首次添加账号时，粘贴正规首次绑定页面提供的密钥或完整 otpauth:// URI。旧的 IPWatch 绑定不会被新应用自动读取，也不会从服务器恢复。
+在安卓手机上允许安装此本地 APK，然后打开 dist/哨点验证器-2.0.2.apk。首次添加账号时，粘贴正规首次绑定页面提供的密钥或完整 otpauth:// URI。旧的 IPWatch 绑定不会被新应用自动读取，也不会从服务器恢复。
 
 ## 构建
 
@@ -22,13 +22,13 @@
 
 构建需要 ../android_env 和 D:/jdk17。本机没有 Android 模拟器或 adb，因此构建脚本会验证 APK 签名；权限和摘要可用以下命令复核，不能把静态检查冒充实机安装测试。
 
-    & "../android_env/build-tools/android-14/aapt2.exe" dump permissions "./dist/哨点验证器-2.0.1.apk"
-    Get-FileHash "./dist/哨点验证器-2.0.1.apk" -Algorithm SHA256
+    & "../android_env/build-tools/android-14/aapt2.exe" dump permissions "./dist/哨点验证器-2.0.2.apk"
+    Get-FileHash "./dist/哨点验证器-2.0.2.apk" -Algorithm SHA256
 
 ## 安全边界
 
 应用只生成用户主动录入的本人账号验证码；不读取服务器密钥、不截取其他应用验证码、不绕过登录校验。删除账号前会二次确认，复制验证码后 30 秒若剪贴板仍是该验证码才会尝试清除。
 
-2.0.1 支持扫码绑定、HTTPS 在线检查更新和用户确认后的重启安装；二维码只在本机解析。首版仍不包含生物识别锁，离线 TOTP 生成不受影响。
+2.0.2 支持扫码绑定、HTTPS 在线检查更新和用户确认后的重启安装；二维码只在本机解析。首版仍不包含生物识别锁，离线 TOTP 生成不受影响。
 
 签名文件位于本项目的 signing/，仅用于本机更新，已经被 Git 忽略；请不要上传 release.jks 或 password.txt。
